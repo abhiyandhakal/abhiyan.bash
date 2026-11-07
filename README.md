@@ -1,14 +1,14 @@
 # abhiyan.bash - A Bash Prompt Theme
 
-A lightweight Bash prompt theme with the same two-line layout and Git and virtualenv context as [abhiyan.zsh](https://github.com/abhiyandhakal/abhiyan.zsh).
+A lightweight Bash prompt theme with a compact single-line prompt and Git and virtualenv context.
 
 ## Features
 
-- Two-line prompt with user, host, and current directory
+- Compact `──○` insert-mode and `──●` command-mode prompt markers
 - Git work-tree info: branch, staged, unstaged, and untracked counts
 - Bare-repo indicator with worktree count
 - Python virtualenv name when active
-- Right side shows the last exit status on error and the current time
+- Right side shows Git context, the last exit status on error, and the current time
 - Vi editing mode with an outline circle in insert mode and a filled circle in command mode
 
 ## Requirements

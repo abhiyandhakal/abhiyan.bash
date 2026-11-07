@@ -1,4 +1,4 @@
-# abhiyan.bash - a two-line Bash prompt theme
+# abhiyan.bash - a compact Bash prompt theme
 
 # Colors and prompt data are refreshed before each command prompt.
 _ab_colors() {
@@ -21,24 +21,26 @@ _ab_colors() {
   DIM=$'\[\e[38;2;102;68;68m\]'
 }
 
-# Use Readline vi mode and draw its state at the prompt's final character.
+# Keep the full prompt marker in Readline's own accounting so multiline editing
+# and cursor movement remain correct. Readline uses it for both PS1 and PS2.
 if [[ $- == *i* ]]; then
   set -o vi
   bind 'set show-mode-in-prompt on'
   bind 'set keyseq-timeout 100'
-  bind 'set vi-ins-mode-string "\1\e[38;2;0;255;255m\2╰──○\1\e[0m\2"'
-  bind 'set vi-cmd-mode-string "\1\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
+  bind 'set vi-ins-mode-string "\1\e[38;2;0;255;255m\2──○\1\e[0m\2"'
+  bind 'set vi-cmd-mode-string "\1\e[38;2;239;185;116m\2──●\1\e[0m\2"'
 fi
 
-# Readline applies the mode string to continuation prompts too.
-PS2='> '
+# The prompt lead and mode icon are combined because Readline places its mode
+# string before both PS1 and PS2.
+PS2=' '
 
 _ab_refresh_prompt() {
   local status_output repo_flags in_tree is_bare git_dir line kind xy branch='' staged=0 unstaged=0 untracked=0
-  local git_text='' bare_text='' venv_text='' venv_plain='' prompt_suffix=''
-  local cwd host rel base_len right_text right_len right_col fill i clock separator
+  local git_text='' bare_text='' venv_text='' venv_plain='' git_plain='' bare_plain=''
+  local right_text right_len right_col clock
   local last_status=${1:-0}
-  local -a path_parts repo_info worktrees
+  local -a repo_info worktrees
 
   _ab_colors
   VIRTUAL_ENV_DISABLE_PROMPT=1
@@ -51,7 +53,6 @@ _ab_refresh_prompt() {
   git_dir=${repo_info[2]:-}
 
   if [[ $in_tree == true ]]; then
-    prompt_suffix=' ⚡'
     status_output=$(git status --porcelain=v2 --branch --untracked-files=all 2>/dev/null)
     while IFS= read -r line; do
       case $line in
@@ -71,11 +72,9 @@ _ab_refresh_prompt() {
     if ((untracked)); then git_text+="${BLACK}${untracked}! "; git_plain+="${untracked}! "; fi
   else
     git_text=''
-    local git_plain=''
   fi
 
   if [[ $is_bare == true ]]; then
-    prompt_suffix=' ⚡'
     branch=$(git branch --show-current 2>/dev/null)
     worktrees=("$git_dir"/worktrees/*)
     local worktree_count=0
@@ -103,40 +102,15 @@ _ab_refresh_prompt() {
     fi
   fi
 
-  if [[ $PWD == "$HOME" ]]; then
-    cwd='~'
-  elif [[ $PWD == "$HOME/"* ]]; then
-    rel=${PWD#"$HOME"/}
-    IFS=/ read -r -a path_parts <<< "$rel"
-    if ((${#path_parts[@]} > 2)); then
-      cwd="~/${path_parts[${#path_parts[@]}-2]}/${path_parts[${#path_parts[@]}-1]}"
-    else
-      cwd="~/${rel}"
-    fi
-  else
-    IFS=/ read -r -a path_parts <<< "$PWD"
-    if ((${#path_parts[@]} > 2)); then
-      cwd="${path_parts[${#path_parts[@]}-2]}/${path_parts[${#path_parts[@]}-1]}"
-    else
-      cwd=$PWD
-    fi
-  fi
-  host=${HOSTNAME%%.*}
-  base_len=$(( 10 + ${#USER} + ${#host} + ${#cwd} ))
   right_text=''
-  ((last_status != 0)) && right_text="󰌑${last_status} "
+  right_text+="$git_plain$bare_plain$venv_plain"
+  ((last_status != 0)) && right_text+="󰌑${last_status} "
   clock=$(date +%H:%M:%S)
   right_text+="$clock"
   right_len=${#right_text}
   right_col=$(( ${COLUMNS:-80} - right_len + 1 ))
   ((right_col < 1)) && right_col=1
-  fill=$(( ${COLUMNS:-80} - base_len - ${#git_plain} - ${#bare_plain} - ${#venv_plain} ))
-  ((fill < 1)) && fill=1
-  separator=''
-  for ((i=0; i<fill; i++)); do separator+='󰍴'; done
-
-  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${prompt_suffix}${RESET} "
-  PS1+="\[\e[s\e[${right_col}G\]"
+  PS1=" \[\e[s\e[${right_col}G\]${git_text}${bare_text}${venv_text}"
   if ((last_status != 0)); then PS1+="${C4}󰌑${last_status} ${RESET}"; fi
   PS1+="${clock}\[\e[u\]"
   return 0
