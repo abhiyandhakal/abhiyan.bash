@@ -28,6 +28,32 @@ if [[ $- == *i* ]]; then
   if [[ -n ${BLE_VERSION:-} ]]; then
     # ble.sh owns editing when present; use its cursor controls and put the
     # mode marker at the same multiline prompt position as Readline.
+    ble-face -s syntax_command           fg=39,bold
+    ble-face -s syntax_quoted            fg=42,italic
+    ble-face -s syntax_quotation         fg=42,bold
+    ble-face -s syntax_escape            fg=201,bold
+    ble-face -s syntax_expr              fg=39
+    ble-face -s syntax_error             fg=203,bold,underline
+    ble-face -s syntax_varname           fg=214,bold
+    ble-face -s syntax_param_expansion   fg=215,bold
+    ble-face -s syntax_history_expansion fg=215,italic
+    ble-face -s syntax_function_name     fg=141,bold
+    ble-face -s syntax_comment           fg=244,italic
+    ble-face -s syntax_glob              fg=198,bold
+    ble-face -s syntax_brace             fg=37,bold
+    ble-face -s syntax_tilde             fg=141,bold
+    ble-face -s command_builtin_dot      fg=39,bold
+    ble-face -s command_builtin          fg=39
+    ble-face -s command_alias            fg=44,bold
+    ble-face -s command_function         fg=141,bold
+    ble-face -s command_file             fg=42
+    ble-face -s command_keyword          fg=215,bold
+    ble-face -s command_jobs             fg=215
+    ble-face -s command_directory       fg=39,underline
+    ble-face -s command_suffix           fg=42,bold
+    ble-face -s command_suffix_new       fg=203,bold,underline
+    ble-face -s argument_option          fg=44
+    ble-face -s argument_error           fg=203,bold,underline
     ble-bind -m vi_imap --cursor 5
     ble-bind -m vi_nmap --cursor 1
     function ble/widget/abhiyan/accept-or-newline {

@@ -47,3 +47,5 @@ bleopt exec_exit_mark=
 bleopt exec_errexit_mark=
 bleopt exec_elapsed_mark=
 ```
+
+The theme styles syntax with foreground colors, bold, italics, and underlines; it does not use background fills for syntax errors.
