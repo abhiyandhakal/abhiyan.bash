@@ -26,12 +26,12 @@ if [[ $- == *i* ]]; then
   set -o vi
   bind 'set show-mode-in-prompt on'
   bind 'set keyseq-timeout 100'
-  bind 'set vi-ins-mode-string "\1\e[3C\2\1\e[38;2;0;255;255m\2○\1\e[0m\e[4D\2"'
-  bind 'set vi-cmd-mode-string "\1\e[3C\2\1\e[38;2;239;185;116m\2●\1\e[0m\e[4D\2"'
+  bind 'set vi-ins-mode-string "\1\e[38;2;0;255;255m\2╰──○\1\e[0m\2"'
+  bind 'set vi-cmd-mode-string "\1\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
 fi
 
-# Readline applies the vi marker to PS2 as well, so keep its three-cell stem aligned.
-PS2='>──\[\e[1C\]'
+# Readline applies the mode string to continuation prompts too.
+PS2='> '
 
 _ab_refresh_prompt() {
   local status_output repo_flags in_tree is_bare git_dir line kind xy branch='' staged=0 unstaged=0 untracked=0
@@ -135,7 +135,7 @@ _ab_refresh_prompt() {
   separator=''
   for ((i=0; i<fill; i++)); do separator+='󰍴'; done
 
-  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${RESET}╰──\[\e[1C\]${prompt_suffix}${RESET} "
+  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${prompt_suffix}${RESET} "
   PS1+="\[\e[s\e[${right_col}G\]"
   if ((last_status != 0)); then PS1+="${C4}󰌑${last_status} ${RESET}"; fi
   PS1+="${clock}\[\e[u\]"
