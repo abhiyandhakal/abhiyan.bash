@@ -10,6 +10,7 @@ A lightweight Bash prompt theme with the same two-line layout and Git and virtua
 - Python virtualenv name when active
 - Right side shows the last exit status on error and the current time
 - Vi editing mode with an outline circle in insert mode and a filled circle in command mode
+- Optional live command-line syntax highlighting through [ble.sh](https://github.com/akinomyoga/ble.sh)
 
 ## Requirements
 
@@ -22,4 +23,27 @@ Clone the repo and source the plugin file from your `~/.bashrc`:
 ```sh
 git clone https://github.com/abhiyandhakal/abhiyan.bash.git ~/bash-theme
 echo 'source ~/bash-theme/bash-theme.plugin.bash' >> ~/.bashrc
+```
+
+## Optional syntax highlighting
+
+Install [ble.sh](https://github.com/akinomyoga/ble.sh), source it with `--attach=none` before this theme, and call `ble-attach` at the end of `.bashrc`. For example:
+
+```sh
+source -- ~/.local/share/blesh/ble.sh --attach=none
+source ~/bash-theme/bash-theme.plugin.bash
+ble-attach
+```
+
+In `~/.blerc`, enable highlighting and turn off automatic suggestions:
+
+```sh
+bleopt highlight_syntax=1
+bleopt complete_auto_complete=
+bleopt complete_auto_history=
+bleopt keymap_vi_mode_show:=
+bleopt prompt_eol_mark=''
+bleopt exec_exit_mark=
+bleopt exec_errexit_mark=
+bleopt exec_elapsed_mark=
 ```

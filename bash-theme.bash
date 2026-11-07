@@ -21,13 +21,43 @@ _ab_colors() {
   DIM=$'\[\e[38;2;102;68;68m\]'
 }
 
-# Use Readline vi mode and match the terminal cursor shape to the current mode.
+# Use vi mode and match the terminal cursor shape to the current mode.
 if [[ $- == *i* ]]; then
   set -o vi
-  bind 'set show-mode-in-prompt on'
   bind 'set keyseq-timeout 100'
-  bind 'set vi-ins-mode-string "\1\e[5 q\e[38;2;0;255;255m\2╰──○\1\e[0m\2"'
-  bind 'set vi-cmd-mode-string "\1\e[1 q\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
+  if [[ -n ${BLE_VERSION:-} ]]; then
+    # ble.sh owns editing when present; use its cursor controls and put the
+    # mode marker at the same multiline prompt position as Readline.
+    ble-bind -m vi_imap --cursor 5
+    ble-bind -m vi_nmap --cursor 1
+    function ble/widget/abhiyan/accept-or-newline {
+      ble-edit/content/update-syntax
+      if ble/syntax:bash/is-complete; then
+        ble/widget/accept-line
+      else
+        ble/widget/vi_imap/newline
+      fi
+    }
+    ble-bind -m vi_imap -f RET abhiyan/accept-or-newline
+    ble-bind -m vi_imap -f C-m abhiyan/accept-or-newline
+    bind 'set show-mode-in-prompt off'
+    _ab_mode_marker='\q{abhiyan/vi-mode}'
+    function ble/prompt/backslash:abhiyan/vi-mode {
+      local mode=i
+      if declare -F 'ble/keymap:vi/script/get-mode' >/dev/null; then
+        ble/keymap:vi/script/get-mode
+      fi
+      case $mode in
+        (i*|R*|$'\x12'*) ble/prompt/print $'\e[38;2;0;255;255m╰──○\e[0m' ;;
+        (*n) ble/prompt/print $'\e[38;2;239;185;116m╰──●\e[0m' ;;
+      esac
+    }
+  else
+    bind 'set show-mode-in-prompt on'
+    bind 'set vi-ins-mode-string "\1\e[5 q\e[38;2;0;255;255m\2╰──○\1\e[0m\2"'
+    bind 'set vi-cmd-mode-string "\1\e[1 q\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
+    _ab_mode_marker=''
+  fi
 fi
 
 # Readline applies the vi-mode marker to continuation prompts as well. Keep
@@ -136,7 +166,7 @@ _ab_refresh_prompt() {
   separator=''
   for ((i=0; i<fill; i++)); do separator+='󰍴'; done
 
-  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${prompt_suffix}${RESET} "
+  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${_ab_mode_marker}${prompt_suffix}${RESET} "
   PS1+="\[\e[s\e[${right_col}G\]"
   if ((last_status != 0)); then PS1+="${C4}󰌑${last_status} ${RESET}"; fi
   PS1+="${clock}\[\e[u\]"
