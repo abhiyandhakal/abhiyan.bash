@@ -59,6 +59,8 @@ if [[ $- == *i* ]]; then
     ble-face -s argument_error           fg=203,bold,underline
     ble-bind -m vi_imap --cursor 5
     ble-bind -m vi_nmap --cursor 1
+    ble-bind -m vi_xmap --cursor 1
+    ble-bind -m vi_smap --cursor 1
     function ble/widget/abhiyan/accept-or-newline {
       ble-edit/content/update-syntax
       if ble/syntax:bash/is-complete; then
@@ -78,7 +80,7 @@ if [[ $- == *i* ]]; then
       fi
       case $mode in
         (i*|R*|$'\x12'*) ble/prompt/print $'\e[38;2;0;255;255m╰──○\e[0m' ;;
-        (*n) ble/prompt/print $'\e[38;2;239;185;116m╰──●\e[0m' ;;
+        (*) ble/prompt/print $'\e[38;2;239;185;116m╰──●\e[0m' ;;
       esac
     }
   else
