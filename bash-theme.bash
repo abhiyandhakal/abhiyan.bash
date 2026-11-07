@@ -30,6 +30,9 @@ if [[ $- == *i* ]]; then
   bind 'set vi-cmd-mode-string "\1\e[3C\2\1\e[38;2;239;185;116m\2●\1\e[0m\e[4D\2"'
 fi
 
+# Readline applies the vi marker to PS2 as well, so keep its three-cell stem aligned.
+PS2='>──\[\e[1C\]'
+
 _ab_refresh_prompt() {
   local status_output repo_flags in_tree is_bare git_dir line kind xy branch='' staged=0 unstaged=0 untracked=0
   local git_text='' bare_text='' venv_text='' venv_plain='' prompt_suffix=''
