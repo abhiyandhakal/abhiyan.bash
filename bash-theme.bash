@@ -144,11 +144,24 @@ _ab_prompt_command() {
   _ab_refresh_prompt "$status"
 }
 
-# Preserve existing PROMPT_COMMAND handlers when the theme is sourced.
-if [[ ";${PROMPT_COMMAND-};" != *";_ab_prompt_command;"* ]]; then
-  if [[ -n ${PROMPT_COMMAND-} ]]; then
-    PROMPT_COMMAND="${PROMPT_COMMAND%;}; _ab_prompt_command"
-  else
-    PROMPT_COMMAND='_ab_prompt_command'
-  fi
+# Capture the previous command's status before other prompt hooks run.
+if [[ $(declare -p PROMPT_COMMAND 2>/dev/null) == 'declare -a PROMPT_COMMAND='* ]]; then
+  _ab_prompt_hooks=()
+  for _ab_prompt_hook in "${PROMPT_COMMAND[@]}"; do
+    _ab_prompt_hook=${_ab_prompt_hook//; _ab_prompt_command/}
+    _ab_prompt_hook=${_ab_prompt_hook//_ab_prompt_command; /}
+    _ab_prompt_hook=${_ab_prompt_hook//_ab_prompt_command/}
+    if [[ -n $_ab_prompt_hook ]]; then
+      _ab_prompt_hooks+=("$_ab_prompt_hook")
+    fi
+  done
+  PROMPT_COMMAND=(_ab_prompt_command "${_ab_prompt_hooks[@]}")
+  unset _ab_prompt_hooks _ab_prompt_hook
+else
+  _ab_prompt_hooks=${PROMPT_COMMAND-}
+  _ab_prompt_hooks=${_ab_prompt_hooks//; _ab_prompt_command/}
+  _ab_prompt_hooks=${_ab_prompt_hooks//_ab_prompt_command; /}
+  _ab_prompt_hooks=${_ab_prompt_hooks//_ab_prompt_command/}
+  PROMPT_COMMAND="_ab_prompt_command${_ab_prompt_hooks:+; ${_ab_prompt_hooks}}"
+  unset _ab_prompt_hooks
 fi
