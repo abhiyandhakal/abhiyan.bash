@@ -18,6 +18,7 @@ _ab_colors() {
   BG5=$'\[\e[48;2;239;185;116m\]'
   BG6=$'\[\e[47m\]'
   BOLD=$'\[\e[1m\]'
+  DIM=$'\[\e[38;2;102;68;68m\]'
 }
 
 # Use Readline vi mode and draw its state at the prompt's final character.
@@ -32,7 +33,7 @@ fi
 _ab_refresh_prompt() {
   local status_output repo_flags in_tree is_bare git_dir line kind xy branch='' staged=0 unstaged=0 untracked=0
   local git_text='' bare_text='' venv_text='' venv_plain='' prompt_suffix=''
-  local cwd host rel base_len right_text right_len right_col fill clock gap
+  local cwd host rel base_len right_text right_len right_col fill i clock separator
   local last_status=${1:-0}
   local -a path_parts repo_info worktrees
 
@@ -128,9 +129,10 @@ _ab_refresh_prompt() {
   ((right_col < 1)) && right_col=1
   fill=$(( ${COLUMNS:-80} - base_len - ${#git_plain} - ${#bare_plain} - ${#venv_plain} ))
   ((fill < 1)) && fill=1
-  printf -v gap '%*s' "$fill" ''
+  separator=''
+  for ((i=0; i<fill; i++)); do separator+='󰍴'; done
 
-  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd}${gap}${git_text}${bare_text}${venv_text}${RESET}\n${RESET}╰──\[\e[1C\]${prompt_suffix}${RESET} "
+  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${RESET}╰──\[\e[1C\]${prompt_suffix}${RESET} "
   PS1+="\[\e[s\e[${right_col}G\]"
   if ((last_status != 0)); then PS1+="${C4}󰌑${last_status} ${RESET}"; fi
   PS1+="${clock}\[\e[u\]"
