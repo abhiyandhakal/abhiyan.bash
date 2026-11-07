@@ -38,8 +38,6 @@ if [[ $- == *i* ]]; then
       fi
       return "$status"
     }
-    ble-bind -m vi_imap -f TAB abhiyan/menu-complete
-    ble-bind -m vi_imap -f S-TAB 'abhiyan/menu-complete backward'
     ble-face -s syntax_command           fg=39,bold
     ble-face -s syntax_quoted            fg=42,italic
     ble-face -s syntax_quotation         fg=42,bold
@@ -66,10 +64,6 @@ if [[ $- == *i* ]]; then
     ble-face -s command_suffix_new       fg=203,bold,underline
     ble-face -s argument_option          fg=44
     ble-face -s argument_error           fg=203,bold,underline
-    ble-bind -m vi_imap --cursor 5
-    ble-bind -m vi_nmap --cursor 1
-    ble-bind -m vi_xmap --cursor 1
-    ble-bind -m vi_smap --cursor 1
     function ble/widget/abhiyan/accept-or-newline {
       ble-edit/content/update-syntax
       if ble/syntax:bash/is-complete; then
