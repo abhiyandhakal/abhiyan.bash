@@ -35,12 +35,12 @@ source ~/bash-theme/bash-theme.plugin.bash
 ble-attach
 ```
 
-In `~/.blerc`, enable highlighting and turn off automatic suggestions:
+In `~/.blerc`, enable highlighting and inline suggestions from shell completions and command history:
 
 ```sh
 bleopt highlight_syntax=1
-bleopt complete_auto_complete=
-bleopt complete_auto_history=
+bleopt complete_auto_complete=1
+bleopt complete_auto_history=1
 bleopt keymap_vi_mode_show:=
 bleopt prompt_eol_mark=''
 bleopt exec_exit_mark=
@@ -48,4 +48,4 @@ bleopt exec_errexit_mark=
 bleopt exec_elapsed_mark=
 ```
 
-The theme styles syntax with foreground colors, bold, italics, and underlines; it does not use background fills for syntax errors.
+The theme styles syntax with foreground colors, bold, italics, and underlines; it does not use background fills for syntax errors. Inline suggestions appear in muted gray italics and can be accepted with Right at the end of the line or Shift+Enter.

@@ -28,6 +28,7 @@ if [[ $- == *i* ]]; then
   if [[ -n ${BLE_VERSION:-} ]]; then
     # ble.sh owns editing when present; use its cursor controls and put the
     # mode marker at the same multiline prompt position as Readline.
+    ble-face -s auto_complete            fg=244,italic
     ble-face -s syntax_command           fg=39,bold
     ble-face -s syntax_quoted            fg=42,italic
     ble-face -s syntax_quotation         fg=42,bold
