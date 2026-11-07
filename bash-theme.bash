@@ -29,6 +29,8 @@ if [[ $- == *i* ]]; then
     # ble.sh owns editing when present; use its cursor controls and put the
     # mode marker at the same multiline prompt position as Readline.
     ble-face -s auto_complete            fg=244,italic
+    ble-bind -m vi_imap -f TAB vi_imap/menu-complete
+    ble-bind -m vi_imap -f S-TAB 'vi_imap/menu-complete backward'
     ble-face -s syntax_command           fg=39,bold
     ble-face -s syntax_quoted            fg=42,italic
     ble-face -s syntax_quotation         fg=42,bold

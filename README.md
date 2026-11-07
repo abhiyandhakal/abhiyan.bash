@@ -48,4 +48,4 @@ bleopt exec_errexit_mark=
 bleopt exec_elapsed_mark=
 ```
 
-The theme styles syntax with foreground colors, bold, italics, and underlines; it does not use background fills for syntax errors. Inline suggestions appear in muted gray italics and can be accepted with Right at the end of the line or Shift+Enter.
+The theme styles syntax with foreground colors, bold, italics, and underlines; it does not use background fills for syntax errors. Inline suggestions appear in muted gray italics and can be accepted with Right at the end of the line or Shift+Enter. In vi insert mode, Tab opens and cycles completion candidates, Shift+Tab cycles backward, and completion matching ignores case.
