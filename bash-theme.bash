@@ -30,8 +30,9 @@ if [[ $- == *i* ]]; then
   bind 'set vi-cmd-mode-string "\1\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
 fi
 
-# Readline applies the mode string to continuation prompts too.
-PS2='> '
+# Readline applies the vi-mode marker to continuation prompts as well. Keep
+# the continuation prompt to a single space after that marker.
+PS2=' '
 
 _ab_refresh_prompt() {
   local status_output repo_flags in_tree is_bare git_dir line kind xy branch='' staged=0 unstaged=0 untracked=0
