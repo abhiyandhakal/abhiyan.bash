@@ -21,13 +21,13 @@ _ab_colors() {
   DIM=$'\[\e[38;2;102;68;68m\]'
 }
 
-# Use Readline vi mode and draw its state at the prompt's final character.
+# Use Readline vi mode and match the terminal cursor shape to the current mode.
 if [[ $- == *i* ]]; then
   set -o vi
   bind 'set show-mode-in-prompt on'
   bind 'set keyseq-timeout 100'
-  bind 'set vi-ins-mode-string "\1\e[38;2;0;255;255m\2╰──○\1\e[0m\2"'
-  bind 'set vi-cmd-mode-string "\1\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
+  bind 'set vi-ins-mode-string "\1\e[5 q\e[38;2;0;255;255m\2╰──○\1\e[0m\2"'
+  bind 'set vi-cmd-mode-string "\1\e[1 q\e[38;2;239;185;116m\2╰──●\1\e[0m\2"'
 fi
 
 # Readline applies the vi-mode marker to continuation prompts as well. Keep
