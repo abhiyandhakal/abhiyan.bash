@@ -72,6 +72,18 @@ if [[ $- == *i* ]]; then
         ble/widget/vi_imap/newline
       fi
     }
+    # Ctrl+C cancels the whole command line from insert or normal mode,
+    # matching plain Bash, instead of ble.sh's Vim-style "leave insert mode".
+    function ble/widget/abhiyan/discard-line {
+      if [[ $_ble_decode_keymap == vi_[noxs]map ]]; then
+        ble/keymap:vi/clear-arg
+        ble/widget/vi_nmap/.insert-mode
+        ble/keymap:vi/repeat/clear-insert
+      fi
+      ble/widget/discard-line
+    }
+    ble-bind -m vi_imap -f C-c abhiyan/discard-line
+    ble-bind -m vi_nmap -f C-c abhiyan/discard-line
     ble-bind -m vi_imap -f RET abhiyan/accept-or-newline
     ble-bind -m vi_imap -f C-m abhiyan/accept-or-newline
     bind 'set show-mode-in-prompt off'
@@ -82,9 +94,26 @@ if [[ $- == *i* ]]; then
         ble/keymap:vi/script/get-mode
       fi
       case $mode in
-        (i*|R*|$'\x12'*) ble/prompt/print $'\e[38;2;0;255;255m╰──○\e[0m' ;;
+        (i|R|$'\x12') ble/prompt/print $'\e[38;2;0;255;255m╰──○\e[0m' ;;
         (*) ble/prompt/print $'\e[38;2;239;185;116m╰──●\e[0m' ;;
       esac
+    }
+    # Fill the first prompt line to the current terminal width; ble.sh
+    # re-renders this when the window is resized. The last column stays
+    # empty so the terminal never soft-wraps the first line into the second,
+    # which would make the two lines reflow together on resize.
+    function ble/prompt/backslash:abhiyan/fill {
+      ble/prompt/unit/add-hash '$COLUMNS,$_ab_line1_width'
+      local count=$(( ${COLUMNS:-80} - ${_ab_line1_width:-0} - 1 )) fill
+      ((count < 1)) && count=1
+      printf -v fill '%*s' "$count" ''
+      ble/prompt/print "${fill// /󰍴}"
+    }
+    # Emit the line break from a prompt function: Kitty's shell integration
+    # treats a literal newline in PS1 as a prompt that only redraws its last
+    # line, which leaves a stale first line after a resize under ble.sh.
+    function ble/prompt/backslash:abhiyan/newline {
+      ble/prompt/print $'\n'
     }
   else
     bind 'set show-mode-in-prompt on'
@@ -101,7 +130,7 @@ PS2=' '
 _ab_refresh_prompt() {
   local status_output repo_flags in_tree is_bare git_dir line kind xy branch='' staged=0 unstaged=0 untracked=0
   local git_text='' bare_text='' venv_text='' venv_plain='' prompt_suffix=''
-  local cwd host rel base_len right_text right_len right_col fill i clock separator
+  local cwd host rel right_text right_len right_col fill i clock separator
   local last_status=${1:-0}
   local -a path_parts repo_info worktrees
 
@@ -129,7 +158,7 @@ _ab_refresh_prompt() {
           ;;
       esac
     done <<< "$status_output"
-    git_text="${BOLD}${C5}${BG5}${BLACK} ${branch} "
+    git_text="${BOLD}${C5}${BG5}${BLACK} \${_ab_ps_branch} "
     local git_plain=" ${branch} "
     if ((staged)); then git_text+="${STAGED_COLOR}${staged} "; git_plain+="${staged}+ "; fi
     if ((unstaged)); then git_text+="${BLACK}${unstaged} "; git_plain+="${unstaged}* "; fi
@@ -148,9 +177,9 @@ _ab_refresh_prompt() {
     bare_text="${BOLD}${C5}${BG5}${BLACK} "
     local bare_plain="  "
     if ((worktree_count == 0)); then
-      bare_text+="${branch} "; bare_plain+="${branch} "
+      bare_text+="\${_ab_ps_branch} "; bare_plain+="${branch} "
     else
-      bare_text+="(${worktree_count}) ${branch} "; bare_plain+="(${worktree_count}) ${branch} "
+      bare_text+="(${worktree_count}) \${_ab_ps_branch} "; bare_plain+="(${worktree_count}) ${branch} "
     fi
   else
     local bare_plain=''
@@ -160,10 +189,10 @@ _ab_refresh_prompt() {
   if [[ -n ${VIRTUAL_ENV:-} ]]; then
     venv_name=${VIRTUAL_ENV##*/}
     if [[ -n $git_text || -n $bare_text ]]; then
-      venv_text="${C5}${BG6}${BG6}${BLACK}${BOLD}${venv_name} "
+      venv_text="${C5}${BG6}${BG6}${BLACK}${BOLD}\${_ab_ps_venv} "
       venv_plain="${venv_name} "
     else
-      venv_text="${BLACK}${BG6}${BG6}${BLACK}${BOLD}${venv_name} "
+      venv_text="${BLACK}${BG6}${BG6}${BLACK}${BOLD}\${_ab_ps_venv} "
       venv_plain="${venv_name} "
     fi
   fi
@@ -187,23 +216,63 @@ _ab_refresh_prompt() {
     fi
   fi
   host=${HOSTNAME%%.*}
-  base_len=$(( 10 + ${#USER} + ${#host} + ${#cwd} ))
+
+  # Values that come from the filesystem or Git are referenced through
+  # variables so prompt expansion never interprets characters such as $, `
+  # or \ inside a directory or branch name.
+  _ab_ps_user=$USER
+  _ab_ps_host=$host
+  _ab_ps_cwd=$cwd
+  _ab_ps_branch=$branch
+  _ab_ps_venv=$venv_name
+  _ab_line1_width=$(( 10 + ${#USER} + ${#host} + ${#cwd} + ${#git_plain} + ${#bare_plain} + ${#venv_plain} ))
+
   right_text=''
   ((last_status != 0)) && right_text="󰌑${last_status} "
   clock=$(date +%H:%M:%S)
   right_text+="$clock"
   right_len=${#right_text}
-  right_col=$(( ${COLUMNS:-80} - right_len + 1 ))
-  ((right_col < 1)) && right_col=1
-  fill=$(( ${COLUMNS:-80} - base_len - ${#git_plain} - ${#bare_plain} - ${#venv_plain} ))
-  ((fill < 1)) && fill=1
-  separator=''
-  for ((i=0; i<fill; i++)); do separator+='󰍴'; done
 
-  PS1="╭──${BOLD}${BLACK}${BG1} ${USER}${BG2}${C1}${BLACK}${host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} ${cwd} ${DIM}${separator}${git_text}${bare_text}${venv_text}${RESET}\n${_ab_mode_marker}${prompt_suffix}${RESET} "
-  PS1+="\[\e[s\e[${right_col}G\]"
-  if ((last_status != 0)); then PS1+="${C4}󰌑${last_status} ${RESET}"; fi
-  PS1+="${clock}\[\e[u\]"
+  local line1_head line1_tail line2 right_prompt=''
+  line1_head="╭──${BOLD}${BLACK}${BG1} \${_ab_ps_user}${BG2}${C1}${BLACK}\${_ab_ps_host}${RESET}${BOLD}${C2} ${BOLD}${YELLOW}${C3}${NORMAL} \${_ab_ps_cwd} ${DIM}"
+  line1_tail="${git_text}${bare_text}${venv_text}${RESET}"
+  line2="${_ab_mode_marker}${prompt_suffix}${RESET} "
+  ((last_status != 0)) && right_prompt+="${C4}󰌑${last_status} ${RESET}"
+  right_prompt+="${clock}"
+
+  if [[ -n ${BLE_VERSION:-} ]]; then
+    # ble.sh redraws the command line on every keystroke, so the separator is
+    # sized at render time and the clock uses ble.sh's native right prompt.
+    PS1="${line1_head}\q{abhiyan/fill}${line1_tail}\q{abhiyan/newline}${line2}"
+    bleopt prompt_rps1=$'\n'"$right_prompt"
+    # Kitty's shell integration erases the reflowed prompt itself on resize,
+    # so ble.sh should redraw from the prompt top instead of estimating the
+    # reflow (its estimate leaves stale prompt lines when widening).
+    if declare -F _ksi_prompt_command >/dev/null; then
+      if [[ $TERM == xterm-kitty ]]; then
+        [[ $bleopt_canvas_winch_action == redraw-prev ]] || bleopt canvas_winch_action=redraw-prev
+      fi
+      # Kitty appends a bar-cursor sequence to PS1. ble.sh redraws the prompt
+      # on every vi mode change, so that sequence would override the block
+      # cursor in normal mode; ble.sh already sets the cursor for each mode.
+      if [[ ${_ksi_prompt[ps1_suffix]} == *'\e[5 q'* ]]; then
+        _ksi_prompt[ps1_suffix]=${_ksi_prompt[ps1_suffix]//'\[\e[5 q\]'/}
+      fi
+    fi
+  else
+    fill=$(( ${COLUMNS:-80} - _ab_line1_width - 1 ))
+    ((fill < 1)) && fill=1
+    separator=''
+    for ((i=0; i<fill; i++)); do separator+='󰍴'; done
+    right_col=$(( ${COLUMNS:-80} - right_len + 1 ))
+    ((right_col < 1)) && right_col=1
+    # The right status is drawn with a saved cursor and is entirely
+    # zero-width for Readline, so it never shifts the editing cursor.
+    PS1="${line1_head}${separator}${line1_tail}"$'\n'"${line2}"
+    PS1+="\[\e[s\e[${right_col}G"
+    ((last_status != 0)) && PS1+="\e[38;2;255;0;0m󰌑${last_status} \e[0m"
+    PS1+="${clock}\e[u\]"
+  fi
   return 0
 }
 
